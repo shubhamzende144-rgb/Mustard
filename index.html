@@ -4,36 +4,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mustard — Virtual Hotel Tour Builder</title>
-  <meta name="description" content="Upload your 360° images and instantly create an interactive hotel virtual tour." />
+  <title>Mustard — Virtual Hotel Tour</title>
+  <meta name="description" content="Upload 360° images to create an interactive hotel virtual tour." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
-  <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
   <link rel="stylesheet" href="/src/styles/index.css" />
 </head>
 
 <body>
   <div id="app">
 
-    <!-- ══ EMPTY / UPLOAD STATE ══ -->
+    <!-- ══ UPLOAD SCREEN ══ -->
     <div id="upload-screen" class="upload-screen">
       <div class="upload-bg-glow"></div>
       <div class="upload-card">
         <div class="upload-logo">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
             <polygon points="24,5 43,38 5,38" fill="none" stroke="#d4a853" stroke-width="2.5" stroke-linejoin="round" />
             <polygon points="24,16 36,34 12,34" fill="#d4a853" opacity="0.35" />
             <circle cx="24" cy="27" r="3" fill="#d4a853" />
           </svg>
           <span class="upload-logo-text">MUSTARD</span>
         </div>
-        <h1 class="upload-title">Virtual Tour Builder</h1>
-        <p class="upload-subtitle">Upload your 2:1 equirectangular panoramic images.<br />Each image becomes a navigable
-          viewpoint in your tour.</p>
+        <h1 class="upload-title">Virtual Hotel Tour</h1>
+        <p class="upload-subtitle">Upload multiple 2:1 equirectangular panoramas.<br />Each image becomes a connected
+          viewpoint in the tour.</p>
 
         <label id="drop-zone" class="drop-zone">
           <input type="file" id="file-input" multiple accept="image/*" />
@@ -48,46 +46,29 @@
           <div class="drop-zone-hint">or click to browse · JPG, PNG, WEBP · 2:1 ratio recommended</div>
         </label>
 
-        <div class="upload-how">
-          <div class="how-step">
-            <span class="how-num">1</span>
-            <span>Upload your panoramic photos</span>
-          </div>
-          <div class="how-divider">→</div>
-          <div class="how-step">
-            <span class="how-num">2</span>
-            <span>Each photo becomes a room node</span>
-          </div>
-          <div class="how-divider">→</div>
-          <div class="how-step">
-            <span class="how-num">3</span>
-            <span>Walk through the tour freely</span>
-          </div>
+        <div class="upload-steps">
+          <div class="step"><span class="step-num">1</span><span>Upload panoramas</span></div>
+          <span class="step-arrow">→</span>
+          <div class="step"><span class="step-num">2</span><span>Each becomes a 360° room</span></div>
+          <span class="step-arrow">→</span>
+          <div class="step"><span class="step-num">3</span><span>Walk the scene freely</span></div>
         </div>
       </div>
     </div>
 
-    <!-- ══ TOUR VIEW ══ -->
+    <!-- ══ TOUR SCREEN ══ -->
     <div id="tour-screen" class="tour-screen hidden">
 
-      <!-- Pannellum canvas -->
-      <div id="pnlm" class="pnlm-wrap"></div>
+      <!-- PSV mounts here -->
+      <div id="viewer"></div>
 
-      <!-- Top bar -->
-      <header class="top-bar">
+      <!-- Top bar (above PSV) -->
+      <header class="top-bar" id="top-bar">
         <div class="tb-left">
-          <button id="btn-rooms" class="icon-btn" title="All Rooms (M)">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
           <div class="brand">
             <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
               <polygon points="24,5 43,38 5,38" fill="none" stroke="#d4a853" stroke-width="2.5"
                 stroke-linejoin="round" />
-              <polygon points="24,16 36,34 12,34" fill="#d4a853" opacity="0.4" />
             </svg>
             <span class="brand-name">MUSTARD</span>
           </div>
@@ -99,74 +80,16 @@
 
         <div class="tb-right">
           <label class="icon-btn" title="Add more images">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            <input type="file" id="file-input-add" multiple accept="image/*" class="visually-hidden" />
+            <input type="file" id="file-input-add" multiple accept="image/*" class="v-hidden" />
           </label>
-          <button id="btn-autorotate" class="icon-btn" title="Auto Rotate (R)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21.5 2v6h-6" />
-              <path d="M21.34 13.01A10 10 0 1 1 18.18 5.26L21.5 8" />
-            </svg>
-          </button>
-          <button id="btn-fullscreen" class="icon-btn" title="Fullscreen (F)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
-              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-            </svg>
-          </button>
         </div>
       </header>
 
-      <!-- Rooms Drawer (slides in from left) -->
-      <aside id="rooms-drawer" class="rooms-drawer closed">
-        <div class="drawer-header">
-          <span class="drawer-title">Viewpoints <span id="room-count" class="count-badge"></span></span>
-          <button id="btn-close-drawer" class="icon-btn icon-btn--sm">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
-        <div id="rooms-list" class="rooms-list"></div>
-      </aside>
-
-      <!-- Minimap -->
-      <div id="minimap-wrap" class="minimap-wrap">
-        <div class="minimap-label">Floor Map</div>
-        <canvas id="minimap" width="200" height="130"></canvas>
-      </div>
-
-      <!-- Room info chip -->
-      <div id="room-chip" class="room-chip">
-        <div class="chip-name" id="chip-name"></div>
-        <div class="chip-hint">drag to look · click arrows to walk</div>
-      </div>
-
-      <!-- Compass -->
-      <div id="compass" class="compass">
-        <svg id="compass-svg" width="44" height="44" viewBox="0 0 44 44">
-          <circle cx="22" cy="22" r="21" fill="rgba(12,12,20,0.8)" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
-          <g id="compass-needle">
-            <polygon points="22,5 25,22 19,22" fill="#d4a853" />
-            <polygon points="22,39 25,22 19,22" fill="rgba(255,255,255,0.18)" />
-            <text x="22" y="18" text-anchor="middle" font-size="5.5" fill="#d4a853" font-family="Outfit,sans-serif"
-              font-weight="700">N</text>
-          </g>
-        </svg>
-      </div>
-
-      <!-- Keyboard hint (fades out) -->
-      <div id="kbd-hint" class="kbd-hint">
-        <span>← →</span> previous / next room &nbsp;·&nbsp; <span>R</span> rotate &nbsp;·&nbsp; <span>F</span>
-        fullscreen &nbsp;·&nbsp; <span>M</span> rooms
-      </div>
     </div>
 
   </div>
